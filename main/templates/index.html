@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Galactic Sparks — Meteor Impact Simulator (Frontend)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body{font-family:Montserrat, sans-serif; background:#001; color:#eef; margin:0;}
+    .wrap{max-width:1200px;margin:24px auto;padding:18px}
+    header{display:flex;gap:16px;align-items:center}
+    .tabs{display:flex;gap:8px;margin-top:12px}
+    .tab{padding:8px 12px;background:#032;border-radius:8px;cursor:pointer}
+    .tab.active{background:linear-gradient(90deg,#ff6b00,#ff9900);color:#021}
+    .panel {margin-top: 30px; background: #041d3d; padding: 16px; border-radius: 20px; font-size: 24px;}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:8px;border-bottom:1px dashed rgba(255,255,255,0.05)}
+    .controls{display:flex;gap:8px;margin-top:8px}
+    .btn{padding:8px 10px;border-radius:8px;border:0;cursor:pointer}
+    .btn.primary{background:linear-gradient(90deg,#ff6b00,#ff9900);color:#021}
+    .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.7);visibility:hidden}
+    .overlay.show{visibility:visible}
+    .modal{background:#022432;padding:16px;border-radius:10px;color:#fff;max-width:1000px;width:95%}
+    .blast{height:360px;background:#011; border-radius:8px; overflow:hidden;position:relative}
+    .meteor{position:absolute;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle,#ffd580,#ff6b00);box-shadow:0 0 20px rgba(255,120,20,0.9)}
+    .particle{position:absolute;border-radius:50%}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div style="width:120px;height:120px;display:flex;align-items:center;justify-content:center;">
+        <img src="galactic_sparks_logo.jpeg" alt="Galactic Sparks Logo" 
+             style="width:100%;height:100%;object-fit:contain;border-radius:50%;">
+      </div>
+      <h1 style="margin:0">Galactic Sparks</h1>
+      <div style="opacity:0.9">Meteor Impact Simulator (Frontend)</div>
+    </header>
+
+    <div class="tabs">
+      <div class="tab active" data-tab="home">Home</div>
+      <div class="tab" data-tab="data">Meteor Data</div>
+      <div class="tab" data-tab="sim">Simulation</div>
+      <div class="tab" data-tab="mit">Mitigation</div>
+    </div>
+
+    <div id="home" class="panel">
+  <p>Welcome to <strong>Galactic Sparks</strong>, the Meteor Impact Simulator developed for the NASA Space Apps Challenge 2025. Our mission is to bring space science and planetary defense to your fingertips, making it interactive, educational, and fun.</p>
+
+  <p>Using <strong>real NASA near-Earth object (NEO) data</strong>, our simulator allows you to explore information about asteroids—including their size, speed, trajectory, and distance from Earth. This ensures that all data is accurate, scientifically credible, and up-to-date.</p>
+
+  <p>With our simulator, you can:</p>
+  <ul>
+    <li><strong>Visualize asteroid paths:</strong> See meteors approaching Earth in a realistic simulation.</li>
+    <li><strong>Predict impact consequences:</strong> Understand the energy released, crater size, and potential damage of an asteroid impact based on real parameters.</li>
+    <li><strong>Learn mitigation strategies:</strong> Explore planetary defense techniques and understand how scientists plan to protect Earth from dangerous asteroids.</li>
+  </ul>
+
+  <p>Our platform emphasizes three core values: <strong>Explore. Predict. Protect.</strong></p>
+
+  <p>How to use this simulator:</p>
+  <ol>
+    <li><strong>Start Simulation:</strong> Run asteroid impact scenarios and watch interactive results.</li>
+    <li><strong>View Meteor Data:</strong> Explore real NASA datasets with key parameters like size, velocity, and orbital details.</li>
+    <li><strong>Mitigation Strategies:</strong> Learn about measures to reduce the effects of potential impacts, from early detection to deflection techniques.</li>
+  </ol>
+
+  <p>Whether you are a student, educator, researcher, or space enthusiast, Galactic Sparks provides a unique way to explore, understand, and visualize near-Earth objects and their potential impacts on our planet.</p>
+</div>
+
+
+    <div id="data" class="panel" style="display:none">
+      <h3>Meteor Data (from NASA API)</h3>
+      <div id="sourceNote" style="margin-bottom:8px"></div>
+      <table>
+        <thead><tr><th>#</th><th>Name</th><th>Diameter (m)</th><th>Velocity (km/s)</th><th>Approach</th><th>Distance (LD)</th><th>Hazard</th></tr></thead>
+        <tbody id="meteorTable"></tbody>
+      </table>
+    </div>
+
+    <div id="sim" class="panel" style="display:none">
+      <h3>Simulation Panel</h3>
+      <div style="display:flex;gap:12px">
+        <div style="flex:1">
+          <label>Select Meteor</label>
+          <select id="selectMeteor"><option value="">--choose--</option></select>
+        </div>
+        <div style="width:160px">
+          <label>Location</label>
+          <select id="impactLoc"><option value="Ocean">Ocean</option><option value="Land">Land</option><option value="City">City</option></select>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn primary" id="runBtn">Run Simulation</button>
+        <button class="btn" id="resetBtn">Reset</button>
+      </div>
+      <div id="simResult" style="margin-top:10px"></div>
+    </div>
+
+    <div id="mit" class="panel" style="display:none">
+          <p>1. Early Detection and Tracking
+
+Space telescopes & radar systems: Monitor near-Earth objects (NEOs) to predict potential collisions.
+
+International collaboration: NASA, ESA, and other space agencies share data to track meteoroids.
+
+Impact prediction models: Estimate trajectory, speed, and size to assess risk.</p>
+
+<p>2. Deflection Techniques
+
+Kinetic impactor: Send a spacecraft to collide with the meteoroid to alter its course.
+
+Gravity tractor: A spacecraft hovers near the meteoroid, using gravitational pull to slowly change its path.
+
+Nuclear detonation: As a last resort, detonate near or on the meteoroid to break it or change trajectory.</p>
+
+<p>3. Civil Defense and Preparedness
+
+Evacuation plans: If impact is predicted on a populated area, evacuate people safely.
+
+Shelters: Underground bunkers or reinforced buildings to protect from debris or shockwaves.
+
+Public awareness campaigns: Educate communities about safety measures.</p>
+
+<p>4. Impact Mitigation
+
+Fragmentation: Break large meteoroids into smaller pieces to reduce damage on impact.
+
+Controlled impact zones: Redirect meteoroids to unpopulated regions like oceans or deserts.
+
+Disaster management: Pre-stock emergency supplies, medical aid, and rescue teams.</p>
+
+<p>5. Long-term Strategies
+
+Space debris management: Reduce human-made debris that can interact with meteoroids.
+
+Research & development: Invest in better detection, prediction, and deflection technologies.
+
+International treaties: Collaborate globally on planetary defense policies.</p>
+    </div>
+
+    <div class="overlay" id="overlay">
+      <div class="modal">
+        <button id="closeModal">Close</button>
+        <div style="display:flex;gap:12px">
+          <div style="flex:1">
+            <div><strong>Energy</strong><div id="energyVal">—</div></div>
+            <div><strong>Crater</strong><div id="craterVal">—</div></div>
+            <div><strong>Location</strong><div id="locVal">—</div></div>
+          </div>
+          <div style="flex:1">
+            <div class="blast" id="blastArea"><div class="note">Visual</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Tabs
+    const tabs = document.querySelectorAll('.tab');
+    tabs.forEach(t=>t.addEventListener('click',()=>{
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+      document.querySelectorAll('#home,#data,#sim,#mit').forEach(p=>p.style.display='none');
+      document.getElementById(t.dataset.tab).style.display='block';
+    }));
+
+    // Fetch NASA NEOs
+    async function loadNeos(){
+      try{
+        const res = await fetch("https://api.nasa.gov/neo/rest/v1/feed?api_key=DEMO_KEY");
+        const data = await res.json();
+        const neos = data.near_earth_objects;
+        const list = [];
+        Object.values(neos).forEach(day => list.push(...day));
+        document.getElementById('sourceNote').innerText = `Source: NASA NEO API (DEMO_KEY)`;
+        
+        const tbody = document.getElementById('meteorTable'); tbody.innerHTML='';
+        const select = document.getElementById('selectMeteor'); select.innerHTML='<option value="">--choose--</option>';
+        
+        list.forEach((m,i)=>{
+          const diamMin = m.estimated_diameter?.meters?.estimated_diameter_min || 0;
+          const diamMax = m.estimated_diameter?.meters?.estimated_diameter_max || diamMin;
+          const diam = ((diamMin+diamMax)/2).toFixed(1);
+          const vel = parseFloat(m.close_approach_data?.[0]?.relative_velocity?.kilometers_per_second || 0).toFixed(2);
+          const date = m.close_approach_data?.[0]?.close_approach_date || '-';
+          const dist = parseFloat(m.close_approach_data?.[0]?.miss_distance?.lunar || 0).toFixed(2);
+          const hazard = m.is_potentially_hazardous_asteroid ? 'Yes' : 'No';
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${i+1}</td><td>${m.name}</td><td>${diam}</td><td>${vel}</td><td>${date}</td><td>${dist}</td><td>${hazard}</td>`;
+          tr.style.cursor='pointer';
+          tr.addEventListener('click', ()=>{ select.value = i; window.scrollTo({top:0,behavior:'smooth'}); document.querySelector('.tab[data-tab="sim"]').click(); });
+          tbody.appendChild(tr);
+          const opt = document.createElement('option'); opt.value = i; opt.textContent = `${m.name} (${diam} m)`; opt.dataset.diameter = diam; opt.dataset.velocity = vel; select.appendChild(opt);
+        });
+      } catch(err){ console.error('Failed to fetch NASA data', err); }
+    }
+
+    // Simulation calculation (frontend)
+    function simulateImpact(dia, vel, loc){
+      const energyJ = 0.5 * 1000 * dia**3 * vel**2; // simple energy
+      return {
+        megatons: energyJ / 4.184e15,
+        crater_m: dia*50,
+        input: { impact_location: loc },
+        energyJ
+      };
+    }
+
+    document.getElementById('runBtn').addEventListener('click', ()=>{
+      const sel = document.getElementById('selectMeteor').value;
+      if(sel===''){ alert('Choose a meteor'); return; }
+      const opt = document.getElementById('selectMeteor').selectedOptions[0];
+      const dia = parseFloat(opt.dataset.diameter);
+      const vel = parseFloat(opt.dataset.velocity);
+      const loc = document.getElementById('impactLoc').value;
+      const out = simulateImpact(dia, vel, loc);
+      document.getElementById('energyVal').innerText = out.megatons.toFixed(2)+' MT';
+      document.getElementById('craterVal').innerText = Math.round(out.crater_m)+' m';
+      document.getElementById('locVal').innerText = out.input.impact_location;
+      document.getElementById('overlay').classList.add('show');
+      animateBlast(out.energyJ);
+    });
+
+    document.getElementById('closeModal').addEventListener('click', ()=>document.getElementById('overlay').classList.remove('show'));
+
+    function animateBlast(energyJ){
+      const area = document.getElementById('blastArea'); area.innerHTML='';
+      const meteor = document.createElement('div'); meteor.className='meteor'; meteor.style.left='50%'; meteor.style.top='-20px'; area.appendChild(meteor);
+      const duration = 1200;
+      meteor.animate([{transform:'translate(-50%,0) scale(0.8)'},{transform:'translate(-50%,200px) scale(1.2)'}], {duration:duration, easing:'cubic-bezier(.2,.8,.2,1)'});
+      setTimeout(()=>{
+        const colors=['#ff4500','#ff8c00','#1e90ff','#00bfff'];
+        for(let i=0;i<200;i++){
+          const p = document.createElement('div'); p.className='particle';
+          const s=4+Math.random()*14; p.style.width=s+'px'; p.style.height=s+'px';
+          p.style.left=(50+ (Math.random()-0.5)*60)+'%'; p.style.top=(50+ (Math.random()-0.5)*30)+'%';
+          p.style.background = colors[Math.floor(Math.random()*colors.length)]; p.style.opacity=0.9;
+          area.appendChild(p);
+          (function(pp){ setTimeout(()=> pp.remove(), 1600+Math.random()*600); })(p);
+        }
+      }, duration);
+    }
+
+    function reset(){ 
+      document.getElementById('selectMeteor').value=''; 
+      document.getElementById('impactLoc').value='Ocean'; 
+      document.getElementById('simResult').innerHTML=''; 
+    }
+    document.getElementById('resetBtn').addEventListener('click', reset);
+
+    // Initialize
+    loadNeos();
+  </script>
+</body>
+</html>
